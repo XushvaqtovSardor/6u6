@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Todo List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --glow-r:132;--glow-g:204;--glow-b:22;
+      --glow-color:rgba(132,204,22,0.45);
+      --glow-border:rgba(101,163,13,0.7);
+      --accent:#65a30d;--accent2:#84cc16;
+      --bg:#060d06;--card:#0a1a0a;--border:#1a3a1a;
+      --text:#d4f5a0;--muted:#4a6a2a;--task:#0d200d;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      background-color:var(--bg);
+      color:var(--text);
+      font-family:'Syne',sans-serif;
+      min-height:100vh;
+      display:flex;align-items:center;justify-content:center;
+      transition:background-color 1.8s ease,color 1.8s ease;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:radial-gradient(ellipse 65% 50% at 50% 5%,
+        rgba(var(--glow-r),var(--glow-g),var(--glow-b),0.5),transparent 70%);
+      pointer-events:none;z-index:0;
+      transition:background 1.8s ease;
+    }
+
+    .card{
+      background:var(--card);
+      border:1.5px solid var(--glow-border);
+      box-shadow:
+        0 0 70px -10px var(--glow-color),
+        0 0 150px -35px var(--glow-color),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      border-radius:2.5rem;
+      transition:background 1.8s ease,border-color 1.8s ease,box-shadow 1.8s ease;
+      position:relative;z-index:1;
+      width:100%;max-width:460px;
+      padding:2rem;
+      display:flex;flex-direction:column;gap:1rem;
+      margin:1rem;
+    }
+
+    .title-glow{
+      font-family:'Syne',sans-serif;
+      font-size:1.45rem;font-weight:800;
+      color:var(--text);
+      text-shadow:0 0 35px var(--glow-color);
+      transition:color 1.8s ease,text-shadow 1.8s ease;
+    }
+
+    .mode-selector{
+      display:flex;gap:0.35rem;
+      background:var(--task);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:0.25rem;
+      transition:background 1.8s ease,border-color 1.8s ease;
+    }
+    .mode-btn{
+      font-family:'Space Mono',monospace;
+      font-size:0.65rem;font-weight:700;
+      border-radius:999px;
+      padding:0.3rem 0.8rem;
+      border:none;cursor:pointer;
+      background:transparent;
+      color:var(--muted);
+      transition:background 0.25s ease,color 0.25s ease,box-shadow 0.25s ease;
+    }
+    .mode-btn.active{
+      background:var(--accent);
+      color:#fff;
+      box-shadow:0 0 14px var(--glow-color);
+    }
+    .mode-btn:not(.active):hover{
+      color:var(--accent2);
+    }
+
+    .theme-indicator{
+      font-family:'Space Mono',monospace;
+      font-size:0.6rem;
+      color:var(--muted);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:0.22rem 0.7rem;
+      transition:color 1.8s ease,border-color 1.8s ease;
+      white-space:nowrap;
+    }
+
+    .section-title{
+      font-family:'Space Mono',monospace;
+      font-size:0.62rem;color:var(--muted);
+      text-transform:uppercase;letter-spacing:0.12em;
+      transition:color 1.8s ease;
+    }
+
+    .btn-accent{
+      background:var(--accent);color:#fff;
+      font-family:'Space Mono',monospace;
+      font-size:0.75rem;font-weight:700;
+      border-radius:999px;padding:0.45rem 1.1rem;
+      border:none;cursor:pointer;white-space:nowrap;
+      transition:background 1.8s ease,box-shadow 0.2s ease;
+    }
+    .btn-accent:hover{box-shadow:0 0 22px var(--glow-color);filter:brightness(1.15);}
+
+    .btn-outline{
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--text);
+      font-family:'Space Mono',monospace;
+      font-size:0.68rem;border-radius:999px;
+      padding:0.32rem 0.85rem;cursor:pointer;
+      transition:border-color 1.8s ease,color 1.8s ease,background 1.8s ease,box-shadow 0.2s ease;
+    }
+    .btn-outline:hover{border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 14px var(--glow-color);}
+    .btn-outline.active{border-color:var(--accent2);color:var(--accent2);}
+
+    input[type="text"],input[type="date"]{
+      background:var(--task);border:1px solid var(--border);
+      color:var(--text);border-radius:999px;
+      padding:0.5rem 1rem;
+      font-family:'Space Mono',monospace;font-size:0.78rem;
+      outline:none;width:100%;
+      transition:border-color 1.8s ease,background 1.8s ease,color 1.8s ease,box-shadow 0.2s ease;
+    }
+    input[type="text"]:focus,input[type="date"]:focus{
+      border-color:var(--accent);box-shadow:0 0 18px var(--glow-color);
+    }
+    input::placeholder{color:var(--muted);}
+    input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);}
+
+    .task-item{
+      background:var(--task);border:1px solid var(--border);
+      border-radius:1rem;padding:0.75rem;
+      display:flex;align-items:flex-start;gap:0.6rem;
+      animation:fadeIn 0.3s ease;
+      transition:background 1.8s ease,border-color 0.2s ease,box-shadow 0.2s ease;
+    }
+    .task-item:hover{border-color:var(--accent);box-shadow:0 0 20px -6px var(--glow-color);}
+    .task-item:hover .task-actions{opacity:1;}
+    .task-actions{opacity:0;transition:opacity 0.2s ease;display:flex;gap:0.3rem;flex-shrink:0;}
+    .task-actions button{font-size:1rem;background:none;border:none;cursor:pointer;transition:transform 0.15s ease;}
+    .task-actions button:hover{transform:scale(1.2);}
+
+    .badge{
+      font-family:'Space Mono',monospace;font-size:0.6rem;
+      background:rgba(var(--glow-r),var(--glow-g),var(--glow-b),0.1);
+      border:1px solid var(--border);color:var(--muted);
+      border-radius:999px;padding:0.12rem 0.55rem;
+      display:inline-block;margin-top:0.2rem;
+      transition:background 1.8s ease,color 1.8s ease,border-color 1.8s ease;
+    }
+
+    .divider{border:none;border-top:1px solid var(--border);transition:border-color 1.8s ease;}
+    .scroll-area{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:0.45rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    input[type="checkbox"]{accent-color:var(--accent);width:1rem;height:1rem;cursor:pointer;flex-shrink:0;margin-top:0.15rem;}
+    .row{display:flex;gap:0.5rem;align-items:center;}
+    .row-wrap{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;justify-content:space-between;}
+    .search-wrap{position:relative;}
+    .search-icon{color:var(--muted);position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);pointer-events:none;font-size:0.85rem;transition:color 1.8s ease;}
+    .search-wrap input{padding-left:2.2rem;}
+
+    .progress-wrap{height:2px;background:var(--border);border-radius:999px;overflow:hidden;transition:background 1.8s ease;}
+    .progress-bar{height:100%;width:0%;background:var(--accent2);border-radius:999px;transition:background 1.8s ease;}
+
+    .pulse-ring{position:fixed;inset:0;border:2px solid var(--glow-border);pointer-events:none;z-index:9999;opacity:0;}
+    .pulse-ring.flash{animation:ringFlash 1.2s ease forwards;}
+    @keyframes ringFlash{0%{opacity:0.7}100%{opacity:0}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+<div class="pulse-ring" id="pulse-ring"></div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+    <h1 class="title-glow">My Todo List</h1>
+    <div class="theme-indicator" id="theme-label">🌿 Lime</div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap">
+    <div class="mode-selector">
+      <button class="mode-btn active" id="mode-dark"  onclick="setMode('dark')">dark</button>
+      <button class="mode-btn"        id="mode-sky"   onclick="setMode('sky')">sky</button>
+      <button class="mode-btn"        id="mode-mint"  onclick="setMode('mint')">mint</button>
+    </div>
+    <span class="section-title" id="mode-desc" style="font-size:0.58rem">to'q ranglar</span>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="row">
+    <input type="text" id="task-input" placeholder="Yangi vazifa qo'shing..."/>
+    <button class="btn-accent" onclick="addTask()">+ Add</button>
+  </div>
+
+  <input type="date" id="date-input"/>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Qidirish..." oninput="renderTasks()"/>
+  </div>
+
+  <div class="row">
+    <button class="btn-outline active" id="filter-all"    onclick="setFilter('all')">All</button>
+    <button class="btn-outline"        id="filter-active" onclick="setFilter('active')">Active</button>
+    <button class="btn-outline"        id="filter-done"   onclick="setFilter('done')">Done</button>
+  </div>
+
+  <hr class="divider"/>
+  <div class="scroll-area" id="task-list"></div>
+  <hr class="divider"/>
+
+  <div class="row-wrap">
+    <span class="section-title" id="total-label">Total: 0</span>
+    <div class="row" style="flex-wrap:wrap;gap:0.4rem">
+      <button class="btn-outline" onclick="setAllCompleted()">✓ Set All</button>
+      <button class="btn-outline" onclick="clearCompleted()">Clear Done</button>
+      <button class="btn-outline" onclick="clearAll()">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PALETTE_GROUPS = {
+
+  dark: [
+    { name:'🌿 Lime',   r:132,g:204,b:22,  gc:'rgba(132,204,22,0.45)',  gb:'rgba(101,163,13,0.7)',  a:'#65a30d',a2:'#84cc16',bg:'#060d06',card:'#0a1a0a',border:'#1a3a1a',text:'#d4f5a0',muted:'#4a6a2a',task:'#0d200d'},
+    { name:'🔮 Violet', r:167,g:139,b:250, gc:'rgba(167,139,250,0.45)', gb:'rgba(139,92,246,0.7)',  a:'#7c3aed',a2:'#a78bfa',bg:'#06010f',card:'#0f0520',border:'#2d1060',text:'#ede9fe',muted:'#4c2a8a',task:'#160830'},
+    { name:'🔥 Amber',  r:251,g:191,b:36,  gc:'rgba(251,191,36,0.45)',  gb:'rgba(245,158,11,0.7)',  a:'#d97706',a2:'#fbbf24',bg:'#0d0800',card:'#1a1000',border:'#4a2e00',text:'#fef3c7',muted:'#6b4400',task:'#221500'},
+    { name:'🌸 Rose',   r:251,g:113,b:133, gc:'rgba(251,113,133,0.45)', gb:'rgba(244,63,94,0.7)',   a:'#e11d48',a2:'#fb7185',bg:'#110008',card:'#1f0010',border:'#4a0020',text:'#fecdd3',muted:'#6b2040',task:'#280012'},
+    { name:'🍊 Orange', r:251,g:146,b:60,  gc:'rgba(251,146,60,0.45)',  gb:'rgba(234,88,12,0.7)',   a:'#ea580c',a2:'#fb923c',bg:'#0f0500',card:'#1c0a00',border:'#4a1e00',text:'#ffedd5',muted:'#7c2d12',task:'#240d00'},
+    { name:'⚡ Indigo', r:129,g:140,b:248, gc:'rgba(129,140,248,0.45)', gb:'rgba(99,102,241,0.7)',  a:'#4f46e5',a2:'#818cf8',bg:'#020210',card:'#070720',border:'#1e1b55',text:'#e0e7ff',muted:'#3730a3',task:'#0c0b28'},
+  ],
+
+  sky: [
+    { name:'🌊 Sky',    r:56, g:189,b:248, gc:'rgba(56,189,248,0.45)',  gb:'rgba(14,165,233,0.7)',  a:'#0ea5e9',a2:'#38bdf8',bg:'#010a12',card:'#071525',border:'#0c3557',text:'#bae6fd',muted:'#1e4a6e',task:'#071c30'},
+    { name:'💎 Cyan',   r:34, g:211,b:238, gc:'rgba(34,211,238,0.45)',  gb:'rgba(6,182,212,0.7)',   a:'#0891b2',a2:'#22d3ee',bg:'#010a0d',card:'#041820',border:'#083044',text:'#cffafe',muted:'#155e75',task:'#071c28'},
+    { name:'🌀 Teal',   r:45, g:212,b:191, gc:'rgba(45,212,191,0.45)',  gb:'rgba(20,184,166,0.7)',  a:'#0d9488',a2:'#2dd4bf',bg:'#010d0c',card:'#051a18',border:'#0a3d38',text:'#ccfbf1',muted:'#1a5a54',task:'#081f1d'},
+    { name:'🫧 Ice',    r:147,g:197,b:253, gc:'rgba(147,197,253,0.4)',  gb:'rgba(96,165,250,0.65)', a:'#3b82f6',a2:'#93c5fd',bg:'#01060f',card:'#04101e',border:'#0c2952',text:'#dbeafe',muted:'#1e3a6e',task:'#061528'},
+    { name:'🌌 Azure',  r:99, g:179,b:237, gc:'rgba(99,179,237,0.4)',   gb:'rgba(59,130,246,0.65)', a:'#2563eb',a2:'#60a5fa',bg:'#010810',card:'#06101e',border:'#0f2d5c',text:'#eff6ff',muted:'#1d4ed8',task:'#081628'},
+    { name:'🐬 Ocean',  r:56, g:163,b:209, gc:'rgba(56,163,209,0.45)',  gb:'rgba(14,120,190,0.7)',  a:'#0369a1',a2:'#38bdf8',bg:'#010c14',card:'#051828',border:'#0c3a5a',text:'#e0f2fe',muted:'#0c4a6e',task:'#071e30'},
+  ],
+
+  mint: [
+    { name:'🌱 Mint',   r:52, g:211,b:153, gc:'rgba(52,211,153,0.4)',   gb:'rgba(16,185,129,0.65)', a:'#059669',a2:'#34d399',bg:'#f0faf5',card:'#ffffff',border:'#a7f3d0',text:'#064e3b',muted:'#6ee7b7',task:'#ecfdf5'},
+    { name:'🍃 Sage',   r:134,g:239,b:172, gc:'rgba(134,239,172,0.4)',  gb:'rgba(74,222,128,0.6)',  a:'#16a34a',a2:'#86efac',bg:'#f0faf4',card:'#ffffff',border:'#bbf7d0',text:'#14532d',muted:'#86efac',task:'#f0fdf4'},
+    { name:'🌿 Forest', r:74, g:222,b:128, gc:'rgba(74,222,128,0.4)',   gb:'rgba(34,197,94,0.6)',   a:'#15803d',a2:'#4ade80',bg:'#f1f8f1',card:'#ffffff',border:'#86efac',text:'#052e16',muted:'#4ade80',task:'#f0fdf4'},
+    { name:'🌺 Spring', r:110,g:231,b:183, gc:'rgba(110,231,183,0.4)',  gb:'rgba(52,211,153,0.6)',  a:'#0d9488',a2:'#6ee7b7',bg:'#f0fafa',card:'#ffffff',border:'#99f6e4',text:'#134e4a',muted:'#5eead4',task:'#f0fdfa'},
+    { name:'🫧 Aqua',   r:94, g:234,b:212, gc:'rgba(94,234,212,0.4)',   gb:'rgba(45,212,191,0.6)',  a:'#0f766e',a2:'#5eead4',bg:'#f0fcfb',card:'#ffffff',border:'#99f6e4',text:'#0f3d38',muted:'#2dd4bf',task:'#f0fdfc'},
+    { name:'🌸 Blossom',r:167,g:243,b:208, gc:'rgba(167,243,208,0.4)',  gb:'rgba(110,231,183,0.6)', a:'#059669',a2:'#a7f3d0',bg:'#f5fdf9',card:'#ffffff',border:'#d1fae5',text:'#022c22',muted:'#6ee7b7',task:'#ecfdf5'},
+  ],
+};
+
+const MODE_DESC = {
+  dark: "to'q, neon glow",
+  sky:  'moviy, havo ranglari',
+  mint: 'nozik, tabiat ranglari',
+};
+
+const ROOT = document.documentElement;
+const INTERVAL = 4500;
+let currentMode = 'dark';
+let modeIdx = 0;
+let rafId = null;
+let startTime = Date.now();
+let intervalId = null;
+
+function applyPalette(p, flash = true) {
+  ROOT.style.setProperty('--glow-r',     p.r);
+  ROOT.style.setProperty('--glow-g',     p.g);
+  ROOT.style.setProperty('--glow-b',     p.b);
+  ROOT.style.setProperty('--glow-color', p.gc);
+  ROOT.style.setProperty('--glow-border',p.gb);
+  ROOT.style.setProperty('--accent',     p.a);
+  ROOT.style.setProperty('--accent2',    p.a2);
+  ROOT.style.setProperty('--bg',         p.bg);
+  ROOT.style.setProperty('--card',       p.card);
+  ROOT.style.setProperty('--border',     p.border);
+  ROOT.style.setProperty('--text',       p.text);
+  ROOT.style.setProperty('--muted',      p.muted);
+  ROOT.style.setProperty('--task',       p.task);
+  document.getElementById('theme-label').textContent = p.name;
+
+  if (flash) {
+    const ring = document.getElementById('pulse-ring');
+    ring.classList.remove('flash');
+    void ring.offsetWidth;
+    ring.classList.add('flash');
+  }
+
+  syncModeBtns();
+}
+
+function syncModeBtns() {
+  ['dark','sky','mint'].forEach(m => {
+    const btn = document.getElementById('mode-' + m);
+    btn.classList.toggle('active', m === currentMode);
+  });
+  document.getElementById('mode-desc').textContent = MODE_DESC[currentMode];
+}
+
+function startProgress() {
+  startTime = Date.now();
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = '0%';
+  if (rafId) cancelAnimationFrame(rafId);
+  function tick() {
+    const pct = Math.min(((Date.now() - startTime) / INTERVAL) * 100, 100);
+    bar.style.width = pct + '%';
+    if (pct < 100) rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function nextInMode() {
+  const group = PALETTE_GROUPS[currentMode];
+  modeIdx = (modeIdx + 1) % group.length;
+  applyPalette(group[modeIdx]);
+  startProgress();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  modeIdx = 0;
+  if (intervalId) clearInterval(intervalId);
+  applyPalette(PALETTE_GROUPS[mode][0], true);
+  startProgress();
+  intervalId = setInterval(nextInMode, INTERVAL);
+}
+
+applyPalette(PALETTE_GROUPS['dark'][0], false);
+startProgress();
+intervalId = setInterval(nextInMode, INTERVAL);
+
+let tasks = JSON.parse(localStorage.getItem('todos') || '[]');
+let filter = 'all';
+
+function save() { localStorage.setItem('todos', JSON.stringify(tasks)); }
+
+function addTask() {
+  const inp = document.getElementById('task-input');
+  const di  = document.getElementById('date-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const now = new Date();
+  const dateStr = di.value
+    ? new Date(di.value + 'T00:00:00').toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'})
+    : now.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const timeStr = now.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  tasks.unshift({id:Date.now(),text,done:false,date:`${dateStr}, ${timeStr}`});
+  save(); renderTasks();
+  inp.value=''; di.value=''; inp.focus();
+}
+
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);save();renderTasks();}
+function toggleTask(id){const t=tasks.find(t=>t.id===id);if(t){t.done=!t.done;save();renderTasks();}}
+function editTask(id){
+  const t=tasks.find(t=>t.id===id);if(!t)return;
+  const v=prompt('Vazifani tahrirlash:',t.text);
+  if(v!==null&&v.trim()){t.text=v.trim();save();renderTasks();}
+}
+function setFilter(f){
+  filter=f;
+  ['all','active','done'].forEach(x=>document.getElementById('filter-'+x).classList.remove('active'));
+  document.getElementById('filter-'+f).classList.add('active');
+  renderTasks();
+}
+function setAllCompleted(){tasks.forEach(t=>t.done=true);save();renderTasks();}
+function clearCompleted(){tasks=tasks.filter(t=>!t.done);save();renderTasks();}
+function clearAll(){if(confirm("Barchasini o'chirmoqchimisiz?")){tasks=[];save();renderTasks();}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderTasks(){
+  const search=document.getElementById('search-input').value.toLowerCase();
+  const filtered=tasks.filter(t=>{
+    if(filter==='active')return!t.done;
+    if(filter==='done')return t.done;
+    return true;
+  }).filter(t=>t.text.toLowerCase().includes(search));
+
+  document.getElementById('total-label').textContent=`Total: ${tasks.length}`;
+  const list=document.getElementById('task-list');
+
+  if(!filtered.length){
+    list.innerHTML=`<div class="section-title" style="text-align:center;padding:1.5rem 0">Vazifalar yo'q</div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(t=>`
+    <div class="task-item">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"/>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:0.85rem;font-weight:600;word-break:break-word;${t.done?'text-decoration:line-through;opacity:0.4':''}">${esc(t.text)}</p>
+        <span class="badge">${t.date}</span>
+      </div>
+      <div class="task-actions">
+        <button onclick="editTask(${t.id})" title="Tahrirlash">✏️</button>
+        <button onclick="deleteTask(${t.id})" title="O'chirish">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+renderTasks();
+</script>
+</body>
+</html>
